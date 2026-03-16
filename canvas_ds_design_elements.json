@@ -1,0 +1,271 @@
+{
+  "id": "VariableCollectionId:9900:100",
+  "name": "Canvas DS Design Elements",
+  "description": "Semantic design element tokens for Canvas UI. Maps Canvas DS Colors to roles (canvas, surface, border, text, accent).",
+  "modes": { "9900:0": "Mode 1" },
+  "variableIds": [
+    "VariableID:9900:102", "VariableID:9900:103", "VariableID:9900:104",
+    "VariableID:9900:105", "VariableID:9900:106", "VariableID:9900:107",
+    "VariableID:9900:108", "VariableID:9900:109", "VariableID:9900:110",
+    "VariableID:9900:111", "VariableID:9900:112", "VariableID:9900:113",
+    "VariableID:9900:114", "VariableID:9900:115", "VariableID:9900:116",
+    "VariableID:9900:117", "VariableID:9900:118", "VariableID:9900:119",
+    "VariableID:9900:120", "VariableID:9900:121", "VariableID:9900:122",
+    "VariableID:9900:123", "VariableID:9900:124"
+  ],
+  "variables": [
+    {
+      "id": "VariableID:9900:102",
+      "name": "Canvas/Background",
+      "description": "Base layer. Page and screen background.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.9294117689132690, "g": 0.9294117689132690, "b": 0.9333333373069763, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.9294117689132690, "g": 0.9294117689132690, "b": 0.9333333373069763, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#EDEDEE" }
+    },
+    {
+      "id": "VariableID:9900:103",
+      "name": "Canvas/Background Subtle",
+      "description": "Slightly emphasized canvas. Footers, secondary panels.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.8862745165824890, "g": 0.8901960849761963, "b": 0.8941176533699036, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.8862745165824890, "g": 0.8901960849761963, "b": 0.8941176533699036, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#E2E3E4" }
+    },
+    {
+      "id": "VariableID:9900:104",
+      "name": "Surface/Default",
+      "description": "Elevated content. Cards, panels, header, inputs.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 1, "g": 1, "b": 1, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 1, "g": 1, "b": 1, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#FFFFFF" }
+    },
+    {
+      "id": "VariableID:9900:105",
+      "name": "Surface/Hover",
+      "description": "Surface hover state. Rows, buttons, menu items.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.9843137264251709, "g": 0.9176470637321472, "b": 0.7686274647712708, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.9843137264251709, "g": 0.9176470637321472, "b": 0.7686274647712708, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#FBEAC4" }
+    },
+    {
+      "id": "VariableID:9900:106",
+      "name": "Surface/Sunken",
+      "description": "Recessed surface. Table headers, disabled areas.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.8862745165824890, "g": 0.8901960849761963, "b": 0.8941176533699036, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.8862745165824890, "g": 0.8901960849761963, "b": 0.8941176533699036, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#E2E3E4" }
+    },
+    {
+      "id": "VariableID:9900:107",
+      "name": "Border/Default",
+      "description": "Default border. Separators, input outlines.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.8862745165824890, "g": 0.8901960849761963, "b": 0.8941176533699036, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.8862745165824890, "g": 0.8901960849761963, "b": 0.8941176533699036, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#E2E3E4" }
+    },
+    {
+      "id": "VariableID:9900:108",
+      "name": "Border/Strong",
+      "description": "Emphasized border. Focus, dividers.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.6156862974166870, "g": 0.6235294342041016, "b": 0.6352941393852234, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.6156862974166870, "g": 0.6235294342041016, "b": 0.6352941393852234, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#9DA0A2" }
+    },
+    {
+      "id": "VariableID:9900:109",
+      "name": "Text/Primary",
+      "description": "Default text and default button background.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.13725490868091583, "g": 0.12156862765550613, "b": 0.12549020349979401, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.13725490868091583, "g": 0.12156862765550613, "b": 0.12549020349979401, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#231F20" }
+    },
+    {
+      "id": "VariableID:9900:110",
+      "name": "Text/Secondary",
+      "description": "Secondary text, captions.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.6156862974166870, "g": 0.6235294342041016, "b": 0.6352941393852234, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.6156862974166870, "g": 0.6235294342041016, "b": 0.6352941393852234, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#9DA0A2" }
+    },
+    {
+      "id": "VariableID:9900:111",
+      "name": "Text/On Primary",
+      "description": "Text on primary (red) or dark backgrounds.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 1, "g": 1, "b": 1, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 1, "g": 1, "b": 1, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#FFFFFF" }
+    },
+    {
+      "id": "VariableID:9900:112",
+      "name": "Accent/Primary",
+      "description": "Primary brand. Emphasis, active selection, primary buttons.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.8352941274642944, "g": 0.16862745583057404, "b": 0.11764705926179886, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.8352941274642944, "g": 0.16862745583057404, "b": 0.11764705926179886, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#D52B1E" }
+    },
+    {
+      "id": "VariableID:9900:113",
+      "name": "Accent/Primary Hover",
+      "description": "Primary button and link hover.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.8352941274642944, "g": 0.4745098054409027, "b": 0.4313725531101227, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.8352941274642944, "g": 0.4745098054409027, "b": 0.4313725531101227, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#D5796E" }
+    },
+    {
+      "id": "VariableID:9900:114",
+      "name": "Accent/Selected Surface",
+      "description": "Selected state in tables and lists. Blue 33%.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.6941176652908325, "g": 0.8235294222831726, "b": 0.8941176533699036, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.6941176652908325, "g": 0.8235294222831726, "b": 0.8941176533699036, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#B1D2E4" }
+    },
+    {
+      "id": "VariableID:9900:115",
+      "name": "Link/Default",
+      "description": "Hyperlinks and neutral indicators.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0, "g": 0.4666666686534882, "b": 0.7058823704719543, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0, "g": 0.4666666686534882, "b": 0.7058823704719543, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#0077B4" }
+    },
+    {
+      "id": "VariableID:9900:116",
+      "name": "Semantic/Danger",
+      "description": "Errors, destructive actions.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.8352941274642944, "g": 0.16862745583057404, "b": 0.11764705926179886, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.8352941274642944, "g": 0.16862745583057404, "b": 0.11764705926179886, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#D52B1E" }
+    },
+    {
+      "id": "VariableID:9900:117",
+      "name": "Semantic/Danger Surface",
+      "description": "Error message and danger backgrounds.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.9137254953384399, "g": 0.7372549176216125, "b": 0.7137255072593689, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.9137254953384399, "g": 0.7372549176216125, "b": 0.7137255072593689, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#E9BCB6" }
+    },
+    {
+      "id": "VariableID:9900:118",
+      "name": "Semantic/Warning",
+      "description": "Warnings, caution.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.9294117689132690, "g": 0.4392156898975372, "b": 0, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.9294117689132690, "g": 0.4392156898975372, "b": 0, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#ED7000" }
+    },
+    {
+      "id": "VariableID:9900:119",
+      "name": "Semantic/Warning Surface",
+      "description": "Warning message backgrounds.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.9686274528503418, "g": 0.8078431487083435, "b": 0.6705882549285889, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.9686274528503418, "g": 0.8078431487083435, "b": 0.6705882549285889, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#F7CEAB" }
+    },
+    {
+      "id": "VariableID:9900:120",
+      "name": "Semantic/Success",
+      "description": "Success, selected states.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0, "g": 0.5137255191802979, "b": 0.1882352977991104, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0, "g": 0.5137255191802979, "b": 0.1882352977991104, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#008330" }
+    },
+    {
+      "id": "VariableID:9900:121",
+      "name": "Semantic/Success Surface",
+      "description": "Success message and selected state backgrounds.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.6980392336845398, "g": 0.8313725590705872, "b": 0.7372549176216125, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.6980392336845398, "g": 0.8313725590705872, "b": 0.7372549176216125, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#B2D4BC" }
+    },
+    {
+      "id": "VariableID:9900:122",
+      "name": "Focus Ring",
+      "description": "Focus outline for inputs and buttons. Blue.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0, "g": 0.4666666686534882, "b": 0.7058823704719543, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0, "g": 0.4666666686534882, "b": 0.7058823704719543, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#0077B4" }
+    },
+    {
+      "id": "VariableID:9900:123",
+      "name": "Table/Hover",
+      "description": "Table row hover. Yellow 33%.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.9843137264251709, "g": 0.9176470637321472, "b": 0.7686274647712708, "a": 1 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.9843137264251709, "g": 0.9176470637321472, "b": 0.7686274647712708, "a": 1 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "#FBEAC4" }
+    },
+    {
+      "id": "VariableID:9900:124",
+      "name": "Overlay/Scrim",
+      "description": "Modal and overlay backdrop.",
+      "type": "COLOR",
+      "valuesByMode": { "9900:0": { "r": 0.13725490868091583, "g": 0.12156862765550613, "b": 0.12549020349979401, "a": 0.5 } },
+      "resolvedValuesByMode": { "9900:0": { "resolvedValue": { "r": 0.13725490868091583, "g": 0.12156862765550613, "b": 0.12549020349979401, "a": 0.5 }, "alias": null } },
+      "scopes": ["ALL_SCOPES"],
+      "hiddenFromPublishing": false,
+      "codeSyntax": { "CSS": "rgba(35, 31, 32, 0.5)" }
+    }
+  ]
+}

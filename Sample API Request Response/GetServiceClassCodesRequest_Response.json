@@ -1,0 +1,129 @@
+======================
+Request: GET http://localhost:8085/vrepair-admin/api/v1/service-class-codes
+======================
+
+=====================
+Response
+=====================
+{
+    "status": "SUCCESS",
+    "data": [
+        {
+            "code": "A",
+            "description": "ANY"
+        },
+        {
+            "code": "B",
+            "description": "BUSINESS DIGITAL VOICE"
+        },
+        {
+            "code": "C",
+            "description": "CARRIER"
+        },
+        {
+            "code": "X",
+            "description": "CPE"
+        },
+        {
+            "code": "O",
+            "description": "DBMC"
+        },
+        {
+            "code": "D",
+            "description": "DSL"
+        },
+        {
+            "code": "E",
+            "description": "EA FAST PACKET"
+        },
+        {
+            "code": "A",
+            "description": "FIOS IPTV"
+        },
+        {
+            "code": "I",
+            "description": "FIOS VOICE"
+        },
+        {
+            "code": "Q",
+            "description": "FTTP TDM"
+        },
+        {
+            "code": "F",
+            "description": "FTTP-DATA"
+        },
+        {
+            "code": "L",
+            "description": "FTTP-LCI"
+        },
+        {
+            "code": "V",
+            "description": "FTTP-VIDEO"
+        },
+        {
+            "code": "R",
+            "description": "FTTP-VOICE"
+        },
+        {
+            "code": "G",
+            "description": "GROUP"
+        },
+        {
+            "code": "P",
+            "description": "IP"
+        },
+        {
+            "code": "T",
+            "description": "LOCAL FAST PACKET"
+        },
+        {
+            "code": "2",
+            "description": "MANAGED SERVICES"
+        },
+        {
+            "code": "M",
+            "description": "MESSAGE"
+        },
+        {
+            "code": "Z",
+            "description": "MISC"
+        },
+        {
+            "code": "Y",
+            "description": "MISC-SWITCH ALARM"
+        },
+        {
+            "code": "1",
+            "description": "NON MANAGED CPE"
+        },
+        {
+            "code": "N",
+            "description": "NON-DESIGNED"
+        },
+        {
+            "code": "K",
+            "description": "NRB"
+        },
+        {
+            "code": "S",
+            "description": "SPECIALS"
+        },
+        {
+            "code": "U",
+            "description": "UNBUNDLED GPON"
+        },
+        {
+            "code": "J",
+            "description": "VOICE LINK"
+        },
+        {
+            "code": "W",
+            "description": "VOICEWING"
+        },
+        {
+            "code": "H",
+            "description": "VOL"
+        }
+    ]
+}
+============================================

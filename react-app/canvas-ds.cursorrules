@@ -1,0 +1,509 @@
+# Canvas Design System — Cursor Rules
+# Ingest this file into Cursor as project rules.
+# Every component, page, and UI element you generate must follow these guidelines exactly.
+
+---
+
+## 1. IDENTITY
+
+This project uses the **Canvas Design System (Canvas DS)**.
+Canvas DS is a professional enterprise UI system. It is clean, minimal, and high-contrast.
+Do NOT use Material UI, Bootstrap, Tailwind's default theme, or any third-party design system.
+Do NOT apply any styling that is not explicitly described here.
+
+---
+
+## 2. COLOR TOKENS
+
+Use ONLY these colors. Never introduce any other color without explicit approval.
+
+| Token               | Hex       | Usage                                      |
+|---------------------|-----------|--------------------------------------------|
+| canvas-black        | #231F20   | Primary text, borders on interactive items, button fills |
+| canvas-red          | #D52B1E   | Brand accent, active tab indicator, radio selected dot, error states |
+| canvas-border       | #E2E3E4   | All dividers, card borders, input borders  |
+| canvas-light-bg     | #EDEDEE   | Section header bars, table header rows, hover states on secondary buttons |
+| canvas-gray-text    | #9D9FA2   | Placeholder text, disabled text, inactive tab labels |
+| canvas-white        | #FFFFFF   | Page background, card backgrounds         |
+
+### ❌ STRICTLY FORBIDDEN COLORS
+- Blue of any shade (NO #4472C4, NO #1D6BF3, NO #0078D4, NO Tailwind blue-*)
+- Green, yellow, purple, orange — unless it is a status badge explicitly requested
+- Any color not in the table above
+
+### CSS Custom Properties (use these in plain CSS projects)
+```css
+:root {
+  --canvas-black:     #231F20;
+  --canvas-red:       #D52B1E;
+  --canvas-border:    #E2E3E4;
+  --canvas-light-bg:  #EDEDEE;
+  --canvas-gray-text: #9D9FA2;
+  --canvas-white:     #FFFFFF;
+}
+```
+
+---
+
+## 3. TYPOGRAPHY
+
+- **Font family**: System sans-serif stack → `font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+- **Base font size**: 12px (`text-xs` in Tailwind) for most UI labels and table content
+- **Body text**: 14px (`text-sm`) for paragraphs and descriptions
+- **Headings**: 16px–20px (`text-base` to `text-xl`), weight 700
+- **All text color**: `#231F20` unless explicitly a secondary/muted element (then `#9D9FA2`)
+- **No italic** text in UI chrome. Italic only for user-generated or quote content.
+- **Letter spacing**: normal. Do not add tracking or loose letter-spacing to labels.
+
+---
+
+## 4. BORDER RADIUS RULES
+
+Canvas DS uses **mixed radius** — interactive pill controls vs. flat-edge containers:
+
+| Element type             | Border radius           |
+|--------------------------|-------------------------|
+| Buttons                  | `rounded-full` (9999px) |
+| Input fields / Selects   | `rounded-none` (0px)    |
+| Table cells              | `rounded-none` (0px)    |
+| Cards / Panels / Modals  | `rounded-none` (0px)    |
+| Badges / Tags            | `rounded-full`          |
+| Avatars / Icons          | `rounded-full`          |
+
+Never use `rounded-lg`, `rounded-md`, or `rounded-sm` on cards, inputs, or tables.
+
+---
+
+## 5. BUTTONS
+
+### Primary Button
+Black fill, white text, pill shape.
+```tsx
+<button className="rounded-full bg-[#231F20] text-white px-5 py-1 text-xs hover:opacity-80 transition-opacity">
+  Label
+</button>
+```
+
+### Secondary Button
+Outlined, black border and text, pill shape.
+```tsx
+<button className="rounded-full border border-[#231F20] text-[#231F20] px-5 py-1 text-xs hover:bg-[#EDEDEE] transition-colors">
+  Label
+</button>
+```
+
+### Disabled Button
+Gray border, gray text, no fill, not clickable.
+```tsx
+<button className="rounded-full border border-[#E2E3E4] text-[#9D9FA2] px-5 py-1 text-xs cursor-not-allowed" disabled>
+  Label
+</button>
+```
+
+### Destructive / Danger Button
+Red fill, white text.
+```tsx
+<button className="rounded-full bg-[#D52B1E] text-white px-5 py-1 text-xs hover:opacity-80 transition-opacity">
+  Delete
+</button>
+```
+
+### Rules
+- Always `rounded-full` on buttons — no exceptions.
+- Never use `bg-[#EDEDEE]` as a primary button fill (that's the hover state for secondary).
+- Never use blue for any button.
+- Icon buttons: 32×32px circle `rounded-full`, icon centered, `hover:bg-[#EDEDEE]`.
+
+---
+
+## 6. INPUT FIELDS & SELECTS
+
+All inputs, textareas, and select dropdowns use flat (no-radius) borders.
+
+```tsx
+<input
+  className="w-full border border-[#E2E3E4] rounded-none px-3 py-1.5 text-xs text-[#231F20] placeholder:text-[#9D9FA2] focus:outline-none focus:border-[#231F20] bg-white"
+/>
+
+<select className="w-full border border-[#E2E3E4] rounded-none px-3 py-1.5 text-xs text-[#231F20] bg-white focus:outline-none focus:border-[#231F20]">
+  <option>Option</option>
+</select>
+
+<textarea className="w-full border border-[#E2E3E4] rounded-none px-3 py-2 text-xs text-[#231F20] placeholder:text-[#9D9FA2] focus:outline-none focus:border-[#231F20] resize-y" />
+```
+
+### Rules
+- Border color at rest: `#E2E3E4`
+- Border color on focus: `#231F20`
+- Background: always `#FFFFFF`
+- No `rounded-*` — always `rounded-none`
+- Labels above inputs: `text-xs font-semibold text-[#231F20] mb-1`
+
+---
+
+## 7. RADIO BUTTONS & CHECKBOXES
+
+Use Radix UI or shadcn/ui primitives but override with Canvas DS colors.
+
+### Radio (using shadcn RadioGroup)
+```tsx
+// In radio-group.tsx — override border-input with border-[#231F20]
+className={cn(
+  "border-[#231F20] text-primary aspect-square size-4 shrink-0 rounded-full border shadow-xs ...",
+  className
+)}
+```
+
+### Manual radio (plain HTML)
+```tsx
+<label className="flex items-center gap-2 cursor-pointer text-xs text-[#231F20]">
+  <input type="radio" className="accent-[#D52B1E] w-4 h-4 cursor-pointer" />
+  Option label
+</label>
+```
+
+### Checkbox
+```tsx
+<label className="flex items-center gap-2 cursor-pointer text-xs text-[#231F20]">
+  <input type="checkbox" className="accent-[#231F20] w-4 h-4 cursor-pointer rounded-none" />
+  Option label
+</label>
+```
+
+---
+
+## 8. TABLES
+
+Always use native HTML `<table>` elements — do NOT use component-library table wrappers that override background styles.
+
+```tsx
+<table className="w-full border-collapse text-xs">
+  <thead>
+    <tr className="bg-[#EDEDEE]">
+      <th className="text-left px-3 py-2 font-semibold text-[#231F20] uppercase tracking-wide border-b border-[#E2E3E4]">
+        Column
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr className="border-b border-[#E2E3E4] hover:bg-[#EDEDEE] transition-colors">
+      <td className="px-3 py-2 text-[#231F20]">Value</td>
+    </tr>
+  </tbody>
+</table>
+```
+
+### Rules
+- Header background: `#EDEDEE` (light gray) — NEVER blue
+- Header text: `#231F20`, `font-semibold`, `uppercase`
+- Row divider: `border-b border-[#E2E3E4]`
+- Row hover: `hover:bg-[#EDEDEE]`
+- No rounded corners on any table element
+- Selected row: `bg-[#EDEDEE] font-semibold`
+- Striped rows (optional): even rows `bg-[#FAFAFA]`
+
+---
+
+## 9. CARDS & PANELS
+
+Cards and panels have a flat border, no shadow by default, white background.
+
+```tsx
+// Basic card
+<div className="border border-[#E2E3E4] bg-white">
+  <div className="px-4 py-3">
+    {/* content */}
+  </div>
+</div>
+
+// Card with section header bar (preferred for admin panels)
+<div className="border border-[#E2E3E4]">
+  <div className="px-3 py-1.5 bg-[#EDEDEE] border-b border-[#E2E3E4]">
+    <span className="text-xs font-semibold text-[#231F20]">Section Title</span>
+  </div>
+  <div className="px-3 py-3">
+    {/* content */}
+  </div>
+</div>
+```
+
+### ❌ Anti-pattern — fieldset/legend
+NEVER use `<fieldset>` + `<legend>` for section boxes. The browser renders legend text overlapping the border.
+
+```tsx
+// ❌ DO NOT DO THIS
+<fieldset className="border border-[#E2E3E4] p-3">
+  <legend className="text-xs font-semibold">Title</legend>
+  ...
+</fieldset>
+
+// ✅ DO THIS INSTEAD
+<div className="border border-[#E2E3E4]">
+  <div className="px-3 py-1.5 bg-[#EDEDEE] border-b border-[#E2E3E4]">
+    <span className="text-xs font-semibold text-[#231F20]">Title</span>
+  </div>
+  <div className="px-3 py-3">...</div>
+</div>
+```
+
+---
+
+## 10. TABS
+
+Active tab uses a red bottom border indicator. No background fill on active tab.
+
+```tsx
+<div className="flex h-10 border-b border-[#E2E3E4]">
+  {tabs.map((tab) => (
+    <div
+      key={tab}
+      onClick={() => setActive(tab)}
+      className={cn(
+        "inline-flex items-center h-full px-4 cursor-pointer select-none border-b-2 transition-colors text-sm",
+        active === tab
+          ? "text-[#231F20] font-bold border-[#D52B1E]"
+          : "text-[#9D9FA2] font-normal border-transparent hover:text-[#231F20]"
+      )}
+    >
+      {tab}
+    </div>
+  ))}
+</div>
+```
+
+### Rules
+- Active tab: `border-b-2 border-[#D52B1E]` directly on the tab element (not via `after:` pseudo-element)
+- Active tab text: `text-[#231F20] font-bold`
+- Inactive tab text: `text-[#9D9FA2]`
+- Tab bar bottom border: `border-b border-[#E2E3E4]` on the container
+- NO background fill on active tab
+
+---
+
+## 11. GLOBAL HEADER / APP SHELL
+
+```tsx
+<header className="flex flex-col flex-shrink-0 bg-white border-b border-[#E2E3E4]">
+  {/* Top row */}
+  <div className="flex items-center h-12 px-4 gap-3">
+    {/* Hamburger */}
+    <button className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#EDEDEE]">
+      <MenuIcon className="w-5 h-5 text-[#231F20]" />
+    </button>
+    {/* Brand */}
+    <span className="text-base font-bold text-[#231F20]">
+      canvas<span className="text-[#D52B1E]">✓</span>
+    </span>
+    <div className="flex-1" />
+    {/* Search */}
+    <div className="flex items-center border border-[#E2E3E4] rounded-none px-3 py-1 gap-2 w-64">
+      <SearchIcon className="w-3.5 h-3.5 text-[#9D9FA2]" />
+      <input className="flex-1 text-xs outline-none placeholder:text-[#9D9FA2]" placeholder="Search" />
+    </div>
+    {/* Icon actions */}
+    <div className="flex items-center gap-1">
+      <button className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#EDEDEE]">
+        <BellIcon className="w-4 h-4 text-[#231F20]" />
+      </button>
+    </div>
+  </div>
+  {/* Tab row */}
+  <div className="flex h-9 px-2 border-b border-[#E2E3E4]">
+    {/* Tab items as described in section 10 */}
+  </div>
+</header>
+```
+
+---
+
+## 12. NAV DRAWER / SIDEBAR
+
+Slide-in drawer from the left. White background, border-r.
+
+```tsx
+<div className={cn(
+  "fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#E2E3E4] flex flex-col transform transition-transform duration-200",
+  open ? "translate-x-0" : "-translate-x-full"
+)}>
+  <div className="flex items-center justify-between h-12 px-4 border-b border-[#E2E3E4]">
+    <span className="text-sm font-bold text-[#231F20]">Menu</span>
+    <button className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#EDEDEE]">
+      <XIcon className="w-4 h-4 text-[#231F20]" />
+    </button>
+  </div>
+  <nav className="flex-1 py-2">
+    {items.map((item) => (
+      <button
+        key={item.label}
+        onClick={() => { onNavigate(item.page); onClose(); }}
+        className={cn(
+          "w-full text-left px-4 py-2.5 text-sm transition-colors",
+          currentPage === item.page
+            ? "bg-[#EDEDEE] text-[#231F20] font-semibold border-l-2 border-[#D52B1E]"
+            : "text-[#231F20] hover:bg-[#EDEDEE]"
+        )}
+      >
+        {item.label}
+      </button>
+    ))}
+  </nav>
+</div>
+```
+
+---
+
+## 13. STATUS BADGES
+
+```tsx
+// Active / Success
+<span className="rounded-full bg-green-100 text-green-700 px-2 py-0.5 text-xs font-medium">Active</span>
+
+// Error / Danger
+<span className="rounded-full bg-red-100 text-[#D52B1E] px-2 py-0.5 text-xs font-medium">Error</span>
+
+// Warning
+<span className="rounded-full bg-yellow-100 text-yellow-700 px-2 py-0.5 text-xs font-medium">Warning</span>
+
+// Neutral / Info
+<span className="rounded-full bg-[#EDEDEE] text-[#231F20] px-2 py-0.5 text-xs font-medium">Draft</span>
+```
+
+---
+
+## 14. MODALS / DIALOGS
+
+```tsx
+{/* Backdrop */}
+<div className="fixed inset-0 bg-black/40 z-40" onClick={onClose} />
+
+{/* Panel */}
+<div className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white border border-[#E2E3E4] w-[480px] max-w-[90vw]">
+  {/* Header */}
+  <div className="flex items-center justify-between px-4 py-3 border-b border-[#E2E3E4]">
+    <span className="text-sm font-bold text-[#231F20]">Modal Title</span>
+    <button className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-[#EDEDEE]">
+      <XIcon className="w-4 h-4 text-[#231F20]" />
+    </button>
+  </div>
+  {/* Body */}
+  <div className="px-4 py-4 text-xs text-[#231F20]">
+    Content here
+  </div>
+  {/* Footer */}
+  <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-[#E2E3E4]">
+    <button className="rounded-full border border-[#231F20] text-[#231F20] px-5 py-1 text-xs hover:bg-[#EDEDEE]">Cancel</button>
+    <button className="rounded-full bg-[#231F20] text-white px-5 py-1 text-xs hover:opacity-80">Confirm</button>
+  </div>
+</div>
+```
+
+---
+
+## 15. FORM LAYOUT PATTERNS
+
+```tsx
+// Labeled field
+<div className="flex flex-col gap-1">
+  <label className="text-xs font-semibold text-[#231F20]">Field Label</label>
+  <input className="border border-[#E2E3E4] rounded-none px-3 py-1.5 text-xs text-[#231F20] focus:outline-none focus:border-[#231F20]" />
+</div>
+
+// Inline label + field (admin form row)
+<div className="flex items-center gap-3">
+  <label className="text-xs text-[#231F20] w-28 shrink-0">Field Label:</label>
+  <input className="flex-1 border border-[#E2E3E4] rounded-none px-3 py-1.5 text-xs" />
+</div>
+
+// Form section wrapper (replaces fieldset)
+<div className="border border-[#E2E3E4] p-4 mb-4">
+  <p className="text-xs font-semibold text-[#231F20] mb-3">Section Title</p>
+  {/* fields */}
+</div>
+```
+
+---
+
+## 16. PAGE LAYOUT
+
+```tsx
+<div className="min-h-screen bg-white flex flex-col">
+  <GlobalHeader onMenuClick={() => setDrawerOpen(true)} />
+  <NavDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+  <main className="flex-1 px-4 py-4 max-w-screen-xl mx-auto w-full">
+    {/* Page content */}
+  </main>
+</div>
+```
+
+- Page background: `bg-white`
+- Content padding: `px-4 py-4` minimum
+- Max width for content: `max-w-screen-xl`
+
+---
+
+## 17. SPACING SCALE
+
+Follow Tailwind's default 4px base unit. Canvas DS common values:
+
+| Usage                       | Class          |
+|-----------------------------|----------------|
+| Gap between form rows       | `gap-3` (12px) |
+| Internal card padding       | `px-3 py-2`    |
+| Section spacing             | `mb-3`         |
+| Button horizontal padding   | `px-5`         |
+| Table cell padding          | `px-3 py-2`    |
+| Divider                     | `border-b border-[#E2E3E4]` |
+
+---
+
+## 18. ICONS
+
+Use `lucide-react` icons. Always:
+- Size: `w-4 h-4` for inline icons, `w-5 h-5` for toolbar icons
+- Color: `text-[#231F20]` default, `text-[#9D9FA2]` for muted/placeholder icons
+- Never color icons blue
+
+```tsx
+import { Search, Bell, Menu, X, ChevronDown } from "lucide-react";
+<Search className="w-4 h-4 text-[#9D9FA2]" />
+```
+
+---
+
+## 19. BOTTOM ACTION BAR PATTERN
+
+Used in admin screens for row-level actions + commit workflow.
+
+```tsx
+<div className="fixed bottom-0 left-0 right-0 bg-white border-t border-[#E2E3E4] flex items-center px-4 py-2">
+  {/* Left: Row actions */}
+  <div className="flex items-center gap-2">
+    <button className="rounded-full border border-[#231F20] text-[#231F20] px-5 py-1 text-xs hover:bg-[#EDEDEE]">Reorder</button>
+    <button className="rounded-full border border-[#231F20] text-[#231F20] px-5 py-1 text-xs hover:bg-[#EDEDEE]">Delete</button>
+  </div>
+  <div className="flex-1" />
+  {/* Right: Commit area */}
+  <div className="flex items-center gap-3">
+    <span className="text-xs text-[#9D9FA2]">Commit Changes</span>
+    <div className="w-px h-4 bg-[#E2E3E4]" />
+    <button className="rounded-full border border-[#E2E3E4] text-[#9D9FA2] px-5 py-1 text-xs cursor-not-allowed" disabled>Save for Test</button>
+    <button className="rounded-full bg-[#231F20] text-white px-5 py-1 text-xs hover:opacity-80">System Submit</button>
+  </div>
+</div>
+```
+
+---
+
+## 20. GENERAL DO / DON'T SUMMARY
+
+| ✅ DO                                                  | ❌ DON'T                                             |
+|-------------------------------------------------------|------------------------------------------------------|
+| Use `#231F20` for primary text and actions            | Use any shade of blue for any element                |
+| Use `#D52B1E` for brand accent and active state only  | Use `<fieldset>/<legend>` for section boxes          |
+| Use `border-b-2 border-[#D52B1E]` for active tab      | Use `after:` pseudo-elements for tab underlines      |
+| Use `rounded-full` for buttons and pills              | Use `rounded-lg` on inputs, tables, or cards         |
+| Use native `<table>` elements                         | Use component-library table wrappers that lock styles|
+| Keep all UI text `text-xs` (12px)                     | Use large font sizes in data-dense admin screens     |
+| Use `#EDEDEE` as section header background            | Use color fills other than DS tokens                 |
+| Use `border border-[#E2E3E4]` on all containers       | Use `box-shadow` drop shadows on cards/panels        |
+| Make disabled buttons use `border-[#E2E3E4]` gray     | Make disabled buttons look like active buttons       |

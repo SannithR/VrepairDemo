@@ -1,0 +1,846 @@
+CenterRoutingAdmin = {
+		searchButton : null,
+		clearButton : null,
+		saveForTestButton : null,
+		systemSubmitButton : null,
+		saveForTestDialog : null,
+		systemSubmitDialog : null,
+		workTypeCombo : null,
+		serviceClassCombo : null,
+		testSet:null,
+		systemSet:null,
+		selectedTrow : null,
+		clickedTrow: null,
+		selTgrid: null,
+		oldPriority: null,
+		rowCount: null,
+		reorderButton: null,
+		deleteButton: null,
+		saveOkDialog: null,
+		centerRoutingDialog:null,
+	
+	init: function()
+	{
+		this.searchButton = $("#craContainer #searchButtonCRAdmin");
+		this.clearButton = $("#craContainer #clearButtonCRAdmin");
+		//this.insertButton = $("#craContainer #insertButton");
+		this.reorderButton = $("#craContainer #reorderButtonCRAdmin");
+		this.deleteButton = $("#craContainer #deleteButtonCRAdmin");
+		this.saveForTestButton = $("#craContainer #saveForTestButtonCRAdmin");
+		this.systemSubmitButton = $("#craContainer #systemSubmitButtonCRAdmin");
+		this.workTypeCombo = $("#craContainer #crAdminworkType");
+		this.serviceClassCombo = $("#craContainer #crAdminserviceClass");
+		//Dialogs
+		this.saveForTestDialog = $("#craContainer #saveForTestDialog");
+		this.systemSubmitDialog = $("#craContainer #systemSubmitDialog");
+		this.saveOkDialog = $("#craContainer #saveOkDialog");
+		this.testSet= $("#craContainer #testSetCra");
+		this.systemSet= $("#craContainer #systemSetCra");
+		this.centerRoutingDialog=$("#craContainer #centerRoutingDialog");
+		
+		this.copyDialog = $("#craContainer #CopyDlg");
+		CenterRoutingAdmin.hideResults();
+		
+		this.copyDialog.dialog(
+		{
+			autoOpen: false,
+			resizable: false,
+			modal: true,
+			width: 450,
+			buttons: 
+			{
+				"No": function() 
+				{
+					$(this).dialog("close");
+					//copydlg.cancelCenterRoutingAdminCopydlg();
+				},
+				"Yes": function() 
+				{
+					$(this).dialog("close");
+					copydlg.CenterRoutingAdminSubmit();
+					copydlg.cancelCenterRoutingAdminCopydlg();
+				}
+			},
+			open: function() 
+			{ 
+				$('.ui-dialog').find('button:last').focus();
+			}
+		});
+		
+		this.saveForTestDialog.dialog({
+			autoOpen: false,
+			resizable: false,
+			modal: true,
+			width: 450,
+			buttons: {
+				"No": function() {
+					$(this).dialog("close");
+				},
+				"Yes": function() {
+					$(this).dialog("close");
+					CenterRoutingAdmin.submitRoutingCriteria("N");
+				}
+			}
+		});
+		this.saveOkDialog.dialog({
+			autoOpen: false,
+			resizable: false,
+			modal: true,
+			width: 450,
+			buttons: {
+				"OK": function() {
+					$(this).dialog("close");					
+				}
+			}
+		});
+		this.centerRoutingDialog.dialog({
+			autoOpen: false,
+			resizable: false,
+			modal: true,
+			width: 450,
+			buttons: {
+				"OK": function() {
+					$(this).dialog("close");					
+				}
+			}
+		});
+		this.systemSubmitDialog.dialog({
+			autoOpen: false,
+			resizable: false,
+			modal: true,
+			width: 450,
+			buttons: {
+				"No": function() {
+					$(this).dialog("close");
+				},
+				"Yes": function() {
+					$(this).dialog("close");
+					CenterRoutingAdmin.submitRoutingCriteria("Y");
+				}
+			}
+		});
+
+		// Events wireup
+		this.searchButton
+			.button({icons: {primary: 'ui-icon-search'}, text: true, disabled: true })
+			.click(function()
+			{
+				if(!$(this).attr("disabled")) {
+				CenterRoutingAdmin.getRoutingCriteria();
+				disableButton( $("#craContainer #deleteButtonCRAdmin") );
+				if($("#craContainer #testSetCra").attr("checked"))
+				{
+					disableButton( $("#craContainer #saveForTestButtonCRAdmin") );
+					enableButton( $("#craContainer #systemSubmitButtonCRAdmin") );
+				}
+				else if($("#craContainer #systemSetCra").attr("checked"))
+				{
+					disableButton( $("#craContainer #systemSubmitButtonCRAdmin") );
+					enableButton( $("#craContainer #saveForTestButtonCRAdmin") );
+				}
+				}
+			});
+		
+		this.deleteButton
+		.button({icons: {primary: 'ui-icon-trash'}, text: true, disabled: true })
+		.click(function(){
+			
+			if(!$(this).attr("disabled")) {
+			var prCelValue = Grids["Criteria_Set_Grid"].GetAttribute(CenterRoutingAdmin.clickedTrow,'col_0');
+			
+			var canDel = CenterRoutingAdmin.checkForPriorityExist(prCelValue);
+			
+			if(canDel > 1){
+				
+				//Grids["Criteria_Set_Grid"].DeleteRow(CenterRoutingAdmin.clickedTrow,2);
+				Grids["Criteria_Set_Grid"].RemoveRow(CenterRoutingAdmin.clickedTrow);
+				
+				//Grids["Criteria_Set_Grid"].SpanRange(CenterRoutingAdmin.selectedTrow,"col_0",newRow,"col_0");
+				//Grids["Criteria_Set_Grid"].SpanRange(CenterRoutingAdmin.selectedTrow,"col_1",newRow,"col_1");
+			}else{
+				//Grids["Criteria_Set_Grid"].SetAttribute(CenterRoutingAdmin.clickedTrow,'col_0',null,"",1,1);
+				//Grids["Criteria_Set_Grid"].SetAttribute(CenterRoutingAdmin.clickedTrow,'col_2',null,"",1,1);
+				//Grids["Criteria_Set_Grid"].SetAttribute(CenterRoutingAdmin.clickedTrow,'col_3',null,"",1,1);
+				
+				var crDescValue = Grids["Criteria_Set_Grid"].GetAttribute(CenterRoutingAdmin.clickedTrow,'col_1');
+				
+				Grids["Criteria_Set_Grid"].RemoveRow(CenterRoutingAdmin.clickedTrow);
+				//Grids["Criteria_Set_Grid"].DeleteRow(CenterRoutingAdmin.clickedTrow,2);
+				
+				var rowCount = Grids["Criteria_Set_Grid"].RowCount;
+				var firstR = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+				var newPriority =0;
+				var previousPriority=null;
+				
+				for(var i=1; i <= rowCount; i++){
+					var colValue = Grids["Criteria_Set_Grid"].GetAttribute(firstR,'col_0');
+					
+					if(colValue!= "" && previousPriority != colValue ){
+						
+				     newPriority = newPriority+1;	
+					 Grids["Criteria_Set_Grid"].SetAttribute(firstR,'col_0',null,newPriority,1,1);
+						
+					}else if(colValue!= "" && previousPriority == colValue){
+						
+						Grids["Criteria_Set_Grid"].SetAttribute(firstR,'col_0',null,newPriority,1,1);
+					}
+					
+					firstR = Grids["Criteria_Set_Grid"].GetNext(firstR);
+					previousPriority=colValue;
+				}
+				
+				
+				var newRow = Grids["Criteria_Set_Grid"].AddRow(firstR,null,true,null,null);
+				
+				Grids["Criteria_Set_Grid"].SetAttribute(newRow,'col_1',null,crDescValue,1,1);
+				Grids["Criteria_Set_Grid"].SetAttribute(newRow,'col_0',null,"",1,1);
+				
+				//Grids["Criteria_Set_Grid"].Reload(null,"",false);  
+			
+			}
+			enableButton( $("#craContainer #systemSubmitButtonCRAdmin") );
+			enableButton( $("#craContainer #saveForTestButtonCRAdmin") );
+			}
+			
+			
+		});
+		
+		this.reorderButton
+		.button({icons: {primary: 'ui-icon-shuffle'}, text: true, disabled: false })
+		.click(function(){
+			
+			Grids["Criteria_Set_Grid"].ChangeSort("col_0");
+			
+			 var rowCount = Grids["Criteria_Set_Grid"].RowCount;
+		     var firstRow = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+			 var lastTRow;
+			
+				for(var i=1; i <= rowCount; i++){
+					
+					var priorityV = Grids["Criteria_Set_Grid"].GetAttribute(firstRow,'col_0');
+					
+					if(priorityV != "" && priorityV != null && priorityV != 0){
+						
+						lastTRow = firstRow;
+					}
+					
+					firstRow = Grids["Criteria_Set_Grid"].GetNext(firstRow);
+				}
+				
+				var rowCount =  Grids["Criteria_Set_Grid"].RowCount;
+			     
+					
+				for(var i=1; i <= rowCount; i++){
+					
+					var firstRow = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+					
+					var priorityV = Grids["Criteria_Set_Grid"].GetAttribute(firstRow,'col_0');
+					
+					
+					if(priorityV == "" || priorityV == null ){
+						
+						Grids["Criteria_Set_Grid"].MoveRow(firstRow,lastTRow,null,true);
+						lastTRow = firstRow;
+					}
+					
+					//firstRow = Grids["Criteria_Set_Grid"].GetNext(firstRow);
+				}
+				
+			
+			
+			
+		/*	var griData = [];
+			
+			
+			 var rowCount =  Grids["Criteria_Set_Grid"].RowCount;
+			
+			 
+			 
+			var firstRow = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+			var lastTRow;
+			
+			//alert(CenterRoutingAdmin.rowCount);
+			//alert(rowCount);
+			
+			
+			for(var i=1; i <= rowCount; i++){
+				
+				var priorityV = Grids["Criteria_Set_Grid"].GetAttribute(firstRow,'col_0');
+				
+				if(priorityV == "" ||priorityV == null ){
+					
+					griData.push(firstRow);
+					
+					Grids["Criteria_Set_Grid"].DeleteRow(firstRow,2);
+					
+				}else{
+					
+					lastTRow = firstRow;
+				}
+				
+				firstRow = Grids["Criteria_Set_Grid"].GetNext(firstRow);
+			}
+			
+			
+			for(var i=0; i < griData.length; i++){
+				
+				var criDesc = Grids["Criteria_Set_Grid"].GetAttribute(griData[i],'col_1');
+				
+				var lastRow = Grids["Criteria_Set_Grid"].AddRow(lastTRow,null,true,null,null);
+				
+				Grids["Criteria_Set_Grid"].SetAttribute(lastRow,'col_1',null,criDesc,1,1);
+				
+			}
+		
+			//if(CenterRoutingAdmin.rowCount == null)
+			//	 CenterRoutingAdmin.rowCount = rowCount;
+			
+			*/
+			/*var priorityOrder = 1;
+			var griData = [];
+			var count= 0;
+			var rowCount = Grids["Criteria_Set_Grid"].RowCount;
+			
+			
+			
+			var firstRow = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+				
+			for(var i=1; i <= rowCount; i++){
+					
+				Grids["Criteria_Set_Grid"].SplitSpanned(firstRow,'col_0');	
+				Grids["Criteria_Set_Grid"].SplitSpanned(firstRow,'col_1');
+			    firstRow = Grids["Criteria_Set_Grid"].GetNext(firstRow);
+				
+			}
+			
+			var firstRow = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+			
+			for(var i=1; i <= rowCount; i++){
+					
+			    var priorityV = Grids["Criteria_Set_Grid"].GetAttribute(firstRow,'col_0');
+			    if(priorityV != ""){
+					 griData.push(firstRow);
+				}
+				 firstRow = Grids["Criteria_Set_Grid"].GetNext(firstRow);
+				
+			}
+				alert("len ="+griData.length);
+					
+			var rowCount = Grids["Criteria_Set_Grid"].RowCount;	
+			
+			var firstRow = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+			
+			var duplicate="" ;
+			
+			while (priorityOrder < rowCount ){
+				 
+				 var priorityV = Grids["Criteria_Set_Grid"].GetAttribute(firstRow,'col_0');
+				 
+				
+				 if(priorityV != "" && priorityV != null){
+				 
+					  for(var j=0; j < griData.length; j++){
+					 
+					 	 
+						 var col0 = Grids["Criteria_Set_Grid"].GetAttribute(griData[j],'col_0');
+						
+						
+						 if(col0 == priorityOrder ){
+							 
+							 if(duplicate == priorityOrder){
+							
+							  firstRow = Grids["Criteria_Set_Grid"].GetNext(firstRow);
+							 
+							 }
+							 var col0 = Grids["Criteria_Set_Grid"].GetAttribute(griData[j],'col_0');
+							 var col1 = Grids["Criteria_Set_Grid"].GetAttribute(griData[j],'col_1');
+							 var col2 = Grids["Criteria_Set_Grid"].GetAttribute(griData[j],'col_2');
+							 var col3 = Grids["Criteria_Set_Grid"].GetAttribute(griData[j],'col_3');
+							 
+							
+							 Grids["Criteria_Set_Grid"].SetAttribute(firstRow,'col_0',null,col0,1,1);
+							 Grids["Criteria_Set_Grid"].SetAttribute(firstRow,'col_1',null,col1,1,1);
+							 Grids["Criteria_Set_Grid"].SetAttribute(firstRow,'col_2',null,col2,1,1);
+							 Grids["Criteria_Set_Grid"].SetAttribute(firstRow,'col_3',null,col3,1,1);
+							 
+							 duplicate = col0;
+							
+						 }
+					 
+					 }
+					  priorityOrder = parseInt(priorityOrder) + 1;
+					  firstRow = Grids["Criteria_Set_Grid"].GetNext(firstRow);
+				   // alert(priorityOrder);
+				 }
+				 
+				 
+			 }*/
+			
+			
+		});
+		
+		this.clearButton
+			.button({icons: {primary: 'ui-icon-cancel'}, text: true, disabled: true })
+			.click(function(){
+				if(!$(this).attr("disabled")) {
+				setAppStatusMessage("");
+				CenterRoutingAdmin.hideResults();
+				CenterRoutingAdmin.workTypeCombo.val("");
+				CenterRoutingAdmin.serviceClassCombo.empty();
+				CenterRoutingAdmin.updateButtonStates();
+				$('#craContainer #testSetCra').attr("checked", true);
+				$('#craContainer #systemSetCra').attr("checked", false);
+				}
+			});
+	
+		this.saveForTestButton
+			.button({icons: {primary: 'ui-icon-check'}, text: true, disabled: false })
+			.click(function() {
+				if(!$(this).attr("disabled")) {
+				CenterRoutingAdmin.saveForTestDialog.dialog("open");
+				}
+			});
+	
+		this.systemSubmitButton
+			.button({icons: {primary: 'ui-icon-check'}, text: true, disabled: false })
+			.click(function() {
+				CenterRoutingAdmin.systemSubmitDialog.dialog("open");
+			});
+		
+		this.testSet.click(function() 
+		{
+			CenterRoutingAdmin.hideResults();
+			CenterRoutingAdmin.updateButtonStates();
+			disableButton( $("#craContainer #deleteButtonCRAdmin") );
+		});
+		
+		this.systemSet.click(function() 
+		{
+			CenterRoutingAdmin.hideResults();
+			CenterRoutingAdmin.updateButtonStates();
+			disableButton( $("#craContainer #deleteButtonCRAdmin") );
+		});
+		
+		this.workTypeCombo.change(function() {
+			CenterRoutingAdmin.hideResults();
+			CenterRoutingAdmin.serviceClassCombo
+				.html("")
+				.attr("disabled", true);
+			if ($(this).val() != "")
+			{
+				getSelectDDMValuesFromURL("/spring/CenterRoutingAdminController", "GET_SERVICE_CLASSES", "workType", CenterRoutingAdmin.workTypeCombo.val(), "VALUE", "DESCRIPTION", CenterRoutingAdmin.serviceClassCombo, true, "", "", 0);
+				CenterRoutingAdmin.serviceClassCombo.removeAttr("disabled");
+			}
+			CenterRoutingAdmin.updateButtonStates();
+		});
+		
+		this.serviceClassCombo.change(function() {
+			CenterRoutingAdmin.hideResults();
+			CenterRoutingAdmin.updateButtonStates();
+		});
+
+		//this.searchButton.click(function() {
+		//	CenterRoutingAdmin.getRoutingCriteria();
+		//});
+		
+	},
+	checkForPriorityExist : function(vall){
+		
+		var rowCount = Grids["Criteria_Set_Grid"].RowCount;
+		
+		var firstE = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+		var found =0;
+		
+		for(var i=1; i <= rowCount; i++){
+		
+			var priorityV = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_0');
+			
+			if(vall == priorityV){
+				found = found+1;
+			}
+			firstE = Grids["Criteria_Set_Grid"].GetNext(firstE);
+			
+		}
+		return found;
+		
+	},
+	showResults: function()
+	{
+		$("#craContainer #resultsCRAdmin").show();
+	},
+	
+	hideResults: function()
+	{
+		if(Grids["Criteria_Set_Grid"] != null)
+			Grids["Criteria_Set_Grid"].Dispose();
+		
+		$("#craContainer #resultsCRAdmin").hide();
+	},
+	
+	updateButtonStates: function()
+	{
+		if (!String.isNullOrEmpty(this.workTypeCombo.val()) &&
+				!String.isNullOrEmpty(this.serviceClassCombo.val()))
+		{
+			enableButton(this.searchButton);
+		}
+		else
+		{
+			disableButton(this.searchButton);
+		}
+		if (!String.isNullOrEmpty(this.workTypeCombo.val()) ||
+				!String.isNullOrEmpty(this.serviceClassCombo.val()))
+		{
+			enableButton(this.clearButton);
+		}
+		else
+		{
+			disableButton(this.clearButton);
+		}
+	},
+	getExportData: function(){
+		
+		var data = [];
+		
+		var rowCount = Grids["Criteria_Set_Grid"].RowCount;
+		
+		//alert(rowCount);
+		
+		var firstE = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+		
+		for(var i=1; i <= rowCount; i++){
+		
+			var rowData = "";
+			var priorityV = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_0');
+			
+			//alert(priorityV);
+			if( priorityV != "" && priorityV != null && priorityV != 0){
+			
+				var critDesc = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_4');
+				var critValue = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_2');
+				var centers = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_3');
+				
+				
+				rowData = priorityV+"|"+critDesc+"|"+ critValue+"|"+ centers;
+				
+				data.push(rowData);
+			}
+			firstE = Grids["Criteria_Set_Grid"].GetNext(firstE);
+			
+		}
+		return data;
+		
+	},
+	validateData: function(){
+		
+		//this validates the duplicate priorities
+		var rowCount = Grids["Criteria_Set_Grid"].RowCount;
+		var firstE = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+		var priorityArray =new Array(); 
+		var crDescArray =new Array();
+		
+		for(var i=1; i <= rowCount; i++){
+			var priorityV = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_0');
+			var critDesc = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_1');
+			
+			if( priorityV != "" && priorityV != null && priorityV != 0){
+				priorityArray[i-1] = priorityV;
+				crDescArray[i-1] = critDesc;
+			}
+			firstE = Grids["Criteria_Set_Grid"].GetNext(firstE);
+		}
+		
+		var firstE = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+		
+		for(var i=1; i <= rowCount; i++){
+			var priorityV = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_0');
+			var critDesc = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_1');
+			
+			if( priorityV != "" && priorityV != null && priorityV != 0){
+				
+				for(var j=0; j < priorityArray.length; j++){
+				 //comparing with the stored values for duplicate entries
+					if( priorityV == priorityArray[j] &&  critDesc != crDescArray[j]){
+					
+						return { valid: false, msg: "Duplicate Priorities not allowed, please re-enter"};
+					}
+				}
+			}
+				
+			firstE = Grids["Criteria_Set_Grid"].GetNext(firstE);
+		}
+		
+		// this validation is to check empty values
+		var firstE = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+		for(var i=1; i <= rowCount; i++){
+			var rowData = "";
+			var priorityV = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_0');
+			var critValue = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_2');
+			var centers = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_3');
+		 
+			if( priorityV != "" && priorityV != null && priorityV != 0){
+				if(jQuery.trim(critValue) == "" || jQuery.trim(centers) == ""){
+					return { valid: false, msg: "priority value or criteria value or centers value is empty for a criteria. Please complete the empty fields or delete the criteria code value before saving."};
+				}
+			}else if(jQuery.trim(critValue) != "" && jQuery.trim(critValue) != null ){
+					return { valid: false, msg: "priority value or criteria value or centers value is empty for a criteria. Please complete the empty fields or delete the criteria code value before saving."};
+			}else if (jQuery.trim(centers) != "" && jQuery.trim(centers) != null){
+				    return { valid: false, msg: "priority value or criteria value or centers value is empty for a criteria. Please complete the empty fields or delete the criteria code value before saving."};
+			}
+			firstE = Grids["Criteria_Set_Grid"].GetNext(firstE);
+		}
+		return { valid: true, msg: ""};
+		
+	},
+	
+	
+	submitRoutingCriteria: function(activeSetInd) {
+		   var ret = CenterRoutingAdmin.validateData();
+		   
+		   if(!ret.valid)
+		   {
+				alert(ret.msg);
+		   }else {
+			   
+			var userTimeInfo = userInfo.defaultGUIOptions;
+			var postParams = {
+					"command"		: "SAVE_ROUTING_CRITERIA",
+					"workType"		: CenterRoutingAdmin.workTypeCombo.val(),
+					"serviceClass"	: CenterRoutingAdmin.serviceClassCombo.val(),
+					"criteriaVersion" : activeSetInd,
+					"updateID"	    : userInfo.userid,
+					"criteriaJsonObj": JSON.stringify(CenterRoutingAdmin.getExportData()),
+					"timeFormat" : userTimeInfo[0].optionValue
+				};
+			makeServerRequest(false, appContext + "/spring/CenterRoutingAdminController", postParams, {
+				expectedDataType: "json",
+				callback: function(isError, context, servResponse){
+					if (isError || servResponse == null || servResponse === 'undefined') 
+						return;
+					else 
+					{
+						var responseData = getJasonObj(servResponse).resultData;
+						if (responseData == null) {
+							return;
+							
+						}					
+						else if(responseData != null && responseData.RESULTSTRING != null){
+							CenterRoutingAdmin.saveOkDialog.html(responseData.RESULTSTRING);
+							CenterRoutingAdmin.saveOkDialog.dialog("open");
+						}else{
+							Grids["Criteria_Set_Grid"].Dispose();   
+							
+							CenterRoutingAdmin.getRoutingCriteria();
+							
+							setAppStatusMessage("Successfully saved Center Routing Criterias at "+responseData.updateTime);
+						}
+					}
+				}
+			});
+		   }
+		
+	},
+	
+	
+	getRoutingCriteria: function() {
+		setAppStatusMessage("");
+		disableButton(this.searchButton);
+		
+		var postParams = {
+				"command"			: "GET_ROUTING_CRITERIA",
+				"workType"			: CenterRoutingAdmin.workTypeCombo.val(),
+				"serviceClass"		: CenterRoutingAdmin.serviceClassCombo.val(),
+				"criteriaVersion"	: $("#craContainer input[name='crAdminCriteriaVersion']:checked").val()
+			};
+		
+		makeServerRequest(false, appContext + "/spring/CenterRoutingAdminController", postParams, {
+			expectedDataType: "json",
+			callback: function(isError, context, servResponse){
+				if (isError || servResponse == null || servResponse === 'undefined') 
+					return;
+				else 
+				{
+					var responseData = getJasonObj(servResponse).resultData;
+					if (responseData == null) return;
+					
+					if (responseData.gridData.length > 0)
+					{
+						// $('#criteriaTable').datagrid('loadData',responseData.gridData);
+						
+						//TreeGrid( { Data:{ Url:"<%=request.getContextPath()%>/js/Grid/criteriaTest.xml" } },"Criteria_Set_Grid" );
+						CenterRoutingAdmin.showResults();
+						
+						var debugVar = new TDataIO();
+						debugVar.Data.Data = responseData.gridData;
+						debugVar.Debug="0";	
+						
+						TreeGrid(debugVar,"Criteria_Set_Grid");
+						
+					}
+					else
+					{
+						CenterRoutingAdmin.centerRoutingDialog.dialog("open");
+					}
+					
+					SetEvent("OnClick","Criteria_Set_Grid",function(Tgrid,Trow,Tcol,x,y,event)
+					{
+						var previousP= Tgrid.GetAttribute(Trow,'col_0');
+						 if(previousP != "" && CenterRoutingAdmin.oldPriority == null)
+							CenterRoutingAdmin.oldPriority = previousP;
+						if(previousP != "")
+						 enableButton( $("#craContainer #deleteButtonCRAdmin") );
+						else
+						 disableButton( $("#craContainer #deleteButtonCRAdmin") );
+						
+						 CenterRoutingAdmin.clickedTrow = Trow;
+						
+					});
+					             
+					SetEvent("OnAfterValueChanged","Criteria_Set_Grid",function(Tgrid,Trow,col,val)
+					{
+						if(col == "col_0" && val != "")
+						{
+							CenterRoutingAdmin.prioritySwap(val,Trow);
+							//Tgrid.SetAttribute(CenterRoutingAdmin.clickedTrow,'col_0',null,val,1,1);
+							CenterRoutingAdmin.oldPriority = null;
+						}
+						enableButton( $("#craContainer #systemSubmitButtonCRAdmin") );
+						enableButton( $("#craContainer #saveForTestButtonCRAdmin") );
+					});
+					
+					SetEvent("OnEnter","Criteria_Set_Grid",function(G,row)
+					{
+						
+						var vall = G.GetAttribute(row,'col_0');
+						var val2 = G.GetAttribute(row,'col_1');
+						var val3 = G.GetAttribute(row,'col_4');
+						
+						if(vall != "") {
+						
+							var  parentRow = CenterRoutingAdmin.parentRowForSpan(vall);
+							
+							if(parentRow == "" || parentRow == null)
+								CenterRoutingAdmin.selectedTrow = row;
+							else
+								CenterRoutingAdmin.selectedTrow = parentRow;
+							
+							var nextRec = G.GetNext(row);
+							
+							if(nextRec == "undefined" || nextRec == undefined)
+							{
+								var newRow = G.AddRow(null,null,true,null,null);
+							}
+							else
+							{
+								var newRow = G.AddRow(row,nextRec,true,null,null);
+							}
+							
+							G.SetAttribute(newRow,'col_0',null,vall,1,1);
+							G.SetAttribute(newRow,'col_1',null,val2,1,1);
+							G.SetAttribute(newRow,'col_4',null,val3,1,1);
+							
+							G.SpanRange(CenterRoutingAdmin.selectedTrow,"col_0",newRow,"col_0");
+							G.SpanRange(CenterRoutingAdmin.selectedTrow,"col_1",newRow,"col_1");
+							  
+						}
+						 
+								
+					});
+				}
+			}
+		});
+	},
+	
+	prioritySwap : function(prvalue,tRowObj){
+		
+			var rowCount = Grids["Criteria_Set_Grid"].RowCount;
+			var firstE = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+			var selCriteriaDescVal = Grids["Criteria_Set_Grid"].GetAttribute(tRowObj,'col_1');	
+			
+			var flag = true;
+			for(var i=1; i <= rowCount; i++){
+			
+				var priority = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_0');
+				var criDesc = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_1');
+				
+				//alert("priority="+priority);
+				
+				if(prvalue == priority || selCriteriaDescVal == criDesc){
+					
+					///alert("prvalue="+prvalue);
+					//alert("oldPriority="+CenterRoutingAdmin.oldPriority);
+					
+					if(CenterRoutingAdmin.oldPriority != "" && CenterRoutingAdmin.oldPriority != null){
+						
+					  
+					  if(selCriteriaDescVal == criDesc)	{
+						  
+						  Grids["Criteria_Set_Grid"].SetAttribute(firstE,'col_0',null,prvalue,1,1);
+						  
+					  }else{
+					  
+						  Grids["Criteria_Set_Grid"].SetAttribute(firstE,'col_0',null,CenterRoutingAdmin.oldPriority,1,1);
+						  Grids["Criteria_Set_Grid"].SetAttribute(tRowObj,'col_0',null,prvalue,1,1);
+					  
+					  }
+					  
+					
+					} 
+					else{
+						//alert("i="+i);
+						
+						var pValue= 0;
+						var priorityInc = parseInt(priority)+1;;
+						var duplicateP="";
+						
+						
+						for(var j=i; j <= rowCount; j++){
+						 
+						 pValue = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_0');	 
+						 
+						 //alert("pValue==="+pValue);
+					     if(pValue != "" && pValue >= prvalue){	  
+					    
+					       if(duplicateP != "" && duplicateP != pValue){
+					    	   priorityInc = parseInt(priorityInc)+1;
+					       }
+					      // alert("here "+priorityInc);
+					       
+					       var criDesc = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_1');
+					       
+					       if(criDesc != selCriteriaDescVal)
+					        Grids["Criteria_Set_Grid"].SetAttribute(firstE,'col_0',null,priorityInc,1,1);
+					       
+					       firstE = Grids["Criteria_Set_Grid"].GetNext(firstE);
+					       
+					       duplicateP = pValue;
+					     }
+					   }
+						flag = false;
+					}
+				}
+				
+				if(flag == false) break;
+				
+				firstE = Grids["Criteria_Set_Grid"].GetNext(firstE);
+				
+			}
+			//Grids["Criteria_Set_Grid"].SetAttribute(tRowObj,'col_0',null,prvalue,1,1);
+			
+			
+	},
+	
+	parentRowForSpan : function(vall){
+		
+		var rowCount = Grids["Criteria_Set_Grid"].RowCount;
+		var firstE = Grids["Criteria_Set_Grid"].GetFirst(null,1);
+		for(var i=1; i <= rowCount; i++){
+			var test = Grids["Criteria_Set_Grid"].GetAttribute(firstE,'col_0');
+			if(vall == test)
+				 break;
+			
+			firstE = Grids["Criteria_Set_Grid"].GetNext(firstE);
+		}
+		return firstE;
+	}
+};

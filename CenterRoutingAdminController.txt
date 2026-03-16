@@ -1,0 +1,459 @@
+package com.verizon.vrepairone.admin.spring.controllers;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.StringTokenizer;
+import java.util.TreeMap;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.apache.logging.log4j.Logger;import org.apache.logging.log4j.LogManager;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import com.verizon.vrepair.VRAppMsg;
+import com.verizon.vrepairone.admin.global.MicroserviceClient;
+import com.verizon.vrepairone.admin.global.Utilities;
+import com.verizon.vrepairone.admin.global.VRDateTime;
+import com.verizon.vrepairone.admin.global.VRJSONObj;
+import com.verizon.vrepairone.admin.user.SessionCache;
+import com.verizon.vrepairone.admin.user.SessionCacheConstants;
+import com.verizon.vrepairone.admin.user.UserInfo;
+
+import cem_client.ipc.AppMsg;
+
+@Controller
+public class CenterRoutingAdminController
+{
+	Logger logger = LogManager.getLogger(CenterRoutingAdminController.class);
+	
+	private TreeMap<String,String> getServiceClasses(List<String> filter)
+	{
+		VRAppMsg msg = new VRAppMsg(dictionary.CDF_dictionary.MessageType.CDF_DATA_REQ());
+		msg.add_field(dictionary.CDF_dictionary.FieldType.TYPE(), "SERVICECLASS");
+		
+		msg.add_field(dictionary.CDF_dictionary.FieldType.FILTER(), "NONE");
+		msg.add_field(dictionary.CDF_dictionary.FieldType.FILTERVALUE(), "NONE");
+		
+		AppMsg respMsg = Utilities.performCemRequest(msg);
+		respMsg = MicroserviceClient.callMicroservice(msg, "/api/v1/CenterRoutingAdminController");
+		//msg=null; Sonar bug fix Tulasi
+		if (respMsg.message_type == dictionary.CDF_dictionary.MessageType.CDF_STATUS_RSP())
+			respMsg = respMsg.get_next();
+			
+		if ((respMsg == null) || (respMsg.message_type != dictionary.CDF_dictionary.MessageType.CDF_DATA_RSP()))
+		{
+			return null;
+		}
+		
+		TreeMap<String,String> retMap = new TreeMap<String,String>();
+		retMap.put("ANY", "A");
+		
+		int numScripts = respMsg.get_field_inst(dictionary.CDF_dictionary.FieldType.VALUE());
+		for (int i=1; i<= numScripts; i++)
+		{
+			String desc = (String) respMsg.get_field(dictionary.CDF_dictionary.FieldType.DESCRIPTION(), i);
+			String val = (String) respMsg.get_field(dictionary.CDF_dictionary.FieldType.VALUE(), i);
+			
+			if ((filter == null) || (filter.contains(val))){
+				retMap.put(desc, val);
+			}
+			//desc=null; Sonar bug fix Tulasi
+			//val=null;
+		}
+		
+		return retMap;
+	}
+	private String prepareCriteriaSetTG(String[] col1,String[] col2,String[] col3,String[] col4,String[] col5,String[] spanData)
+	{
+		//StringBuffer sb = new StringBuffer(); Sonar bug fix Tulasi
+		StringBuilder sb  = new StringBuilder();
+		sb.append("<Grid><Cfg id=\"Criteria_Set_Grid\" SuppressCfg=\"4\" MaxHeight=\"235\" MaxWidth=\"800\" ShowDeleted=\"0\" Copying=\"1\" Deleting=\"1\" /><Cols>");
+		sb.append("<C Name=\"col_0\" Type=\"Int\"  Width=\"50\" Spanned=\"1\" CanSort=\"1\" NumberSort=\"0\" />");
+		sb.append("<C Name=\"col_1\" Type=\"Text\" Width=\"200\" CanEdit=\"0\" Spanned=\"1\"  />");
+		sb.append("<C Name=\"col_2\" Type=\"Text\" Width=\"240\" Format=\"|2\" />");
+		sb.append("<C Name=\"col_3\" Type=\"Text\" Width=\"500\" Format=\"|2\" />");
+		sb.append("<C Name=\"col_4\" Type=\"Text\" Hidden=\"1\" CanHide=\"0\" Visible=\"0\" />");
+		sb.append("</Cols>");
+		sb.append("<Header SortIcons=\"0\" ");
+		sb.append(" col_0=\"Priority\" ");
+		sb.append(" col_1=\"Criteria Description\" ");
+		sb.append(" col_2=\"Criteria Value\" ");
+		sb.append(" col_3=\"Centers\" ");
+		sb.append(" col_4=\"CCode\" ");
+		sb.append(" />");
+		
+		sb.append("<Body><B>");
+		//StringBuffer rowsSB = new StringBuffer();
+		StringBuilder rowsSB = new StringBuilder();
+		if(col1 != null && col1.length>0)
+		{
+			for(int i=0;i<col1.length;i++)
+			{
+			
+				 if(col2[i] != null){
+					 
+					  if(spanData != null && spanData.length >0){
+						 
+						  if(i < spanData.length ){
+							  
+							 String rowSpanValue; //Sonar bug fix Tulasi
+							 if(spanData[i].equalsIgnoreCase("1"))
+								 rowSpanValue = "0";
+							 else
+								 rowSpanValue = spanData[i];
+						     
+							  
+						     rowsSB.append("<I col_0RowSpan=>><<>>>>>"+spanData[i]+">><<>>>>> col_1RowSpan=>><<>>>>>"+spanData[i]+">><<>>>>>" );
+					         rowsSB.append(" col_0=>><<>>>>>"+col1[i]+">><<>>>>> col_1=>><<>>>>>"+col2[i]+">><<>>>>> col_2=>><<>>>>>"+col3[i]+">><<>>>>> col_3=>><<>>>>>"+col4[i]+">><<>>>>> col_4=>><<>>>>>"+col5[i]+">><<>>>>>");
+					         rowsSB.append(" />");  
+						  
+						  }else{
+						  
+							  rowsSB.append("<I ");
+							  rowsSB.append(" col_0=>><<>>>>>"+col1[i]+">><<>>>>> col_1=>><<>>>>>"+col2[i]+">><<>>>>> col_2=>><<>>>>>"+col3[i]+">><<>>>>> col_3=>><<>>>>>"+col4[i]+">><<>>>>> col_4=>><<>>>>>"+col5[i]+">><<>>>>>");
+							  rowsSB.append(" />");
+						  }
+						  
+						  
+					  }else{
+						  
+						  rowsSB.append("<I ");
+						  rowsSB.append(" col_0=>><<>>>>>"+col1[i]+">><<>>>>> col_1=>><<>>>>>"+col2[i]+">><<>>>>> col_2=>><<>>>>>"+col3[i]+">><<>>>>> col_3=>><<>>>>>"+col4[i]+">><<>>>>> col_4=>><<>>>>>"+col5[i]+">><<>>>>>");
+						  rowsSB.append(" />");
+					  }
+				 }
+				 
+			}
+			if(rowsSB != null && rowsSB.toString().trim().length()>0)
+			{
+			String rowsStr = rowsSB.toString();
+			rowsStr = ((rowsStr.replaceAll("'", "&apos;")).replaceAll("\"","&quot;")).replaceAll(">><<>>>>>", "\"");
+			sb.append(rowsStr);
+			//rowsStr=null; Sonar bug fix Tulasi
+			}
+		}
+		sb.append("</B></Body></Grid>");
+				
+		return sb.toString();
+	}
+	
+	@RequestMapping(value = "/CenterRoutingAdminController")
+	@ResponseBody
+	public String performAction(HttpServletRequest request, HttpServletResponse response) throws Exception
+	{
+		String returnString = "";
+		logger.debug("INSIDE MAIL GROUP ADMIN ACTION ");
+		Utilities.logParameters( request );
+		
+		String command = request.getParameter("command");
+		if(command == null || command.length() <= 0 )
+			//return mapping.findForward(ActionMappingConstants.FORWARD_NONE);
+			return returnString;
+		
+//		SessionCache sessionCache = SessionCache.getSessionCache(request);
+		//UserInfo userInfo = (UserInfo)sessionCache.getFromSessionCache(SessionCacheConstants.LOGGEDIN_USERCONTEXT);
+		
+		
+		
+		/* Commands ----------------------------------------------------------------------- */
+		if(command.equalsIgnoreCase("GET_SERVICE_CLASSES")) 
+		{
+			List<String> filter = new ArrayList<String>();
+			
+			String workType = request.getParameter("filterValues");
+			if (workType != null && workType.equalsIgnoreCase("I"))
+			{
+				filter.add("C");
+				filter.add("M");
+				filter.add("N");
+				filter.add("S");
+			}
+			
+			//Map<String,String> serviceClasses = getServiceClasses(filter.size() > 0 ? filter : null); Sonar bug fix Tulasi
+			Map<String,String> serviceClasses = getServiceClasses(filter.isEmpty() ? null : filter);				
+			if (serviceClasses == null || serviceClasses.isEmpty())
+			{
+				returnString = VRJSONObj.writeToClientJSON(response, false, VRJSONObj.FAILURE, "Received Message is Null or Not Valid", "", null);
+			}
+			else
+			{
+				JSONArray jArray = new JSONArray();
+				
+				for (String key:serviceClasses.keySet())
+				{
+					JSONObject jsonItem = new JSONObject();
+					
+					String desc = key;
+					String val = serviceClasses.get(key);
+
+					jsonItem.put("optionvalue", val);
+					jsonItem.put("optiontext", desc);
+						
+					jArray.put(jsonItem);
+					//jsonItem=null; Sonar bug fix Tulasi
+				}
+				
+				JSONObject jobj = new JSONObject();
+				jobj.put("optionsList", jArray);
+				//filter=null;jArray=null; Sonar bug fix Tulasi
+				returnString = VRJSONObj.writeToClientJSON(response, true, VRJSONObj.SUCCESS, "GOL", "", jobj);
+				//jobj=null; Sonar bug fix Tulasi
+			}
+		}
+		else if (command.equalsIgnoreCase("GET_ROUTING_CRITERIA"))
+		{
+			String workType = request.getParameter("workType");
+			String serviceClass = request.getParameter("serviceClass");
+			String criteriaVersion = request.getParameter("criteriaVersion");
+			
+			VRAppMsg msg = new VRAppMsg(dictionary.vrp_admin_dictionary.MessageType.GET_CENTER_ROUTING_CRITERIA());
+			
+			if (workType != null) workType = workType.toUpperCase();
+			msg.add_field(dictionary.vrp_admin_dictionary.FieldType.INSTMAINTIND(), workType);
+			
+			if (serviceClass != null) serviceClass = serviceClass.toUpperCase();
+			msg.add_field(dictionary.vrp_admin_dictionary.FieldType.SERVICECLASSCODE(), serviceClass);
+			
+			if (criteriaVersion != null) criteriaVersion = criteriaVersion.toUpperCase();
+			msg.add_field(dictionary.vrp_admin_dictionary.FieldType.ACTIVESETIND(), criteriaVersion);
+			
+		
+			// AppMsg respMsg = Utilities.performCemRequest(msg);
+			AppMsg respMsg = MicroserviceClient.callMicroservice(msg, "/api/v1/CenterRoutingAdminController");
+			//msg=null; Sonar bug fix Tulasi
+						
+			if ((respMsg == null) || (respMsg.message_type != dictionary.vrp_admin_dictionary.MessageType.GET_CENTER_ROUTING_CRITERIA_RSP()))
+			{
+				returnString = VRJSONObj.writeToClientJSON(response, false, VRJSONObj.FAILURE, "Received Message is Null or Not Valid", "", null);
+			}
+			else
+			{
+				
+				JSONObject jObj = new JSONObject();	
+				//JSONObject auxJson; Sonar bug fix Tulasi 
+				
+				int numScripts = respMsg.get_field_inst(dictionary.vrp_admin_dictionary.FieldType.CRITERIAVALUECODE());
+				int numScripts2 = respMsg.get_field_inst(dictionary.vrp_admin_dictionary.FieldType.CRITERIACODE());
+				
+				if(numScripts == -1)
+					numScripts=0;
+				if(numScripts2 == -1)
+					numScripts2=0;
+				
+				Set <String> criteriaCodes = new HashSet<String>();
+				Set <Integer> priorityCheck = new HashSet<Integer>();
+				
+				String[] priority = new String[numScripts2+numScripts];
+				String[] cDesc = new String[numScripts2+numScripts];
+				String[] cValue = new String[numScripts2+numScripts];
+				String[] centers = new String[numScripts2+numScripts];
+				String[] criteriaCode = new String[numScripts2+numScripts];
+				int index = 0;
+				
+				for (int i=1; i<= numScripts; i++)
+				{
+					//auxJson = new JSONObject();
+					
+					//String priority = (String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.PRIORITY(), i);
+					
+					cDesc[i-1]  = (String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIAVALUEDESC(), i);
+					//auxJson.put("critCode",(String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIACODE(), i));
+					//auxJson.put("critValCode",(String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIAVALUECODE(), i));
+					priority[i-1] = (String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.PRIORITY(), i);
+					cValue[i-1] = (String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIAVALUE(), i);
+					centers[i-1]  = (String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CENTERS(), i);
+					
+					criteriaCode[i-1]  = (String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIAVALUECODE(), i);
+					
+					
+					priorityCheck.add(Integer.valueOf((String)respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.PRIORITY(), i)));
+					
+					criteriaCodes.add((String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIAVALUECODE(), i));
+					
+					index = i;
+					
+					
+					
+					
+					//jArrayC.put(auxJson);
+				}
+				
+				List<Integer> myList = new ArrayList<Integer>(priorityCheck); 
+				Collections.sort(myList); 
+				Iterator<Integer> itr = myList.iterator();
+				int[] spanV = new int[priorityCheck.size()];
+				int count=0;
+				int elemSize = 0;
+				while( itr.hasNext()){
+					
+					String  pp = (String)String.valueOf(itr.next());
+					int found=0;
+					for(int i =0; i <priority.length;i++){ 
+					 
+					  if( ( priority[i] !=null && !priority[i].equals("0") ) && pp.equals(priority[i]) ){
+						
+						  found=found+1;	
+						
+					   }
+					
+					}
+					spanV[count]=found;
+					elemSize  = elemSize+found;
+					count=count+1;
+				}
+				
+				 String[] spanRows = new String[elemSize];
+				 int counter= 0;
+				 for(int i=0;i<spanV.length;i++){
+					  int value =  spanV[i];
+					  for(int j=value; j >= 1; j--){
+						  
+						  spanRows[counter] = String.valueOf(j);
+						  counter = counter+1;
+					  }
+				 }
+				
+				
+			 	//int numScripts2 = respMsg.get_field_inst(dictionary.vrp_admin_dictionary.FieldType.CRITERIACODE());
+				
+				for (int i=1; i<= numScripts2; i++)
+				{
+					//auxJson = new JSONObject(); Sonar bug fix Tulasi
+					
+					String cCode = (String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIACODE(), i);
+					
+					if(criteriaCodes != null && !criteriaCodes.isEmpty()){
+					  if(!criteriaCodes.contains(cCode)){
+						
+						cDesc[index]  = (String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIADESC(), i);
+						criteriaCode[index]=(String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIACODE(), i);
+						//auxJson.put("critCode",(String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIACODE(), i));
+						//auxJson.put("critValCode",(String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIAVALUECODE(), i));
+						priority[index] = "";//(String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.PRIORITY(), i);
+						cValue[index] = "";
+						centers[index]  = "";
+						index = index+1;
+					 }
+				    }else{
+				    	
+					    cDesc[i-1]  = (String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIADESC(), i);
+					    criteriaCode[index]=(String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIACODE(), i);
+					    //auxJson.put("critCode",(String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIACODE(), i));
+						//auxJson.put("critValCode",(String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIAVALUECODE(), i));
+						priority[i-1] = "";//(String) respMsg.get_field(dictionary.vrp_admin_dictionary.FieldType.PRIORITY(), i);
+						cValue[i-1] = "";
+						centers[i-1]  = "";
+						index = index+1;
+				   }
+					
+				}
+				
+				
+				if(numScripts == 0 && numScripts2 == 0){
+					jObj.put("gridData","");
+				}else{
+				    jObj.put("gridData", prepareCriteriaSetTG(priority, cDesc, cValue,centers,criteriaCode,spanRows));
+				}
+				/* Sonar bug fix Tulasi
+				criteriaCodes=null;priorityCheck=null;priority=null;cDesc=null;cValue=null;
+				centers=null;criteriaCode=null;*/
+				returnString = VRJSONObj.writeToClientJSON(response, true, VRJSONObj.SUCCESS, "GOL", "", jObj);
+		//	jObj=null; Sonar bug fix Tulasi
+			}
+			//workType=null;serviceClass=null;criteriaVersion=null;
+		}
+		else if (command.equalsIgnoreCase("SAVE_ROUTING_CRITERIA"))
+		{
+			String workType = request.getParameter("workType");
+			String serviceClass = request.getParameter("serviceClass");
+			String criteriaVersion = request.getParameter("criteriaVersion");
+			String criteriaJsonString = request.getParameter("criteriaJsonObj");
+			VRAppMsg msg = new VRAppMsg(dictionary.vrp_admin_dictionary.MessageType.SAVE_CENTER_ROUTING_CRITERIA());
+			
+			msg.add_field(dictionary.vrp_admin_dictionary.FieldType.UPDATEID(), request.getParameter("updateID")); // TODO: sacar hardcode
+			msg.add_field(dictionary.vrp_admin_dictionary.FieldType.INSTMAINTIND(), workType);
+			msg.add_field(dictionary.vrp_admin_dictionary.FieldType.SERVICECLASSCODE(), serviceClass);
+			msg.add_field(dictionary.vrp_admin_dictionary.FieldType.ACTIVESETIND(), criteriaVersion);
+			
+			JSONArray rowArray = new JSONArray(criteriaJsonString);
+			
+			for (int i=0; i<rowArray.length(); i++)
+			{
+				Object row = rowArray.get(i);
+				
+				StringTokenizer st = new StringTokenizer(row.toString(),"|");
+			    String[] data= new String[4];	
+			    int j = 0 ;
+			    
+				while(st.hasMoreTokens())
+				{
+					data[j] = st.nextToken();
+					j = j+1;
+				}
+					msg.add_field(dictionary.vrp_admin_dictionary.FieldType.PRIORITY(), data[0]);
+					msg.add_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIACODE(), data[1]);
+					msg.add_field(dictionary.vrp_admin_dictionary.FieldType.CRITERIAVALUE(), data[2].toUpperCase());
+					msg.add_field(dictionary.vrp_admin_dictionary.FieldType.CENTERS(), data[3].toUpperCase());
+				
+				
+			}
+			
+			AppMsg respMsg = Utilities.performCemRequest(msg);
+			//msg=null; Sonar bug fix Tulasi
+			
+			
+			
+			if ((respMsg == null) || (respMsg.message_type != dictionary.vrp_admin_dictionary.MessageType.SAVE_CENTER_ROUTING_CRITERIA_RSP()))
+			{
+				returnString = VRJSONObj.writeToClientJSON(response, false, VRJSONObj.FAILURE, "Received Message is Null or Not Valid", "", null);
+			}
+			else
+			{
+				String result = ((String)respMsg.getFieldObject(dictionary.vrp_admin_dictionary.FieldType.RESULT_STATUS(), 1)).trim();
+				JSONObject jObj ; //Sonar bug fix Tulasi
+				if(result.equalsIgnoreCase("FAILURE")){
+					jObj = new JSONObject();
+					String resultMsg = (String)respMsg.getFieldObject(dictionary.vrp_admin_dictionary.FieldType.RESULT_STRING(), 1);
+					
+					jObj.put("RESULTSTRING", resultMsg);
+					//jObj.put("RESULTSTATUS", result);
+					
+				}else{
+					  jObj = new JSONObject();
+					  Date now = new Date();
+				
+					  String timeFormat = (String)request.getParameter("timeFormat");
+				      
+					  if(timeFormat.equals("")) 
+							timeFormat="12HR";
+						
+					  String updateTime  = VRDateTime.convertDateTimeToTimeFOrmat(now, timeFormat);
+					
+					  jObj.put("updateTime", updateTime);
+					  //updateTime=null; Sonar bug fix Tulasi
+				
+					
+				}
+				
+				//respMsg=null;workType=null;serviceClass=null;criteriaVersion=null;criteriaJsonString=null;
+				returnString = VRJSONObj.writeToClientJSON(response, true, VRJSONObj.SUCCESS, "SUCCESS", "", jObj);
+				//jObj=null;
+			}
+		}
+			
+		
+		//return mapping.findForward(ActionMappingConstants.FORWARD_NONE);
+		return returnString;
+	}
+}
